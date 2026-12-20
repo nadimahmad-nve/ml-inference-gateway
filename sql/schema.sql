@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS models (
     owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL, 
     version VARCHAR(255) NOT NULL, 
-    is_active BOOLEAN NOT NULL DEFAULT True, 
+    is_active BOOLEAN NOT NULL DEFAULT TRUE, 
     UNIQUE (owner_id, name, version) 
 );
 
