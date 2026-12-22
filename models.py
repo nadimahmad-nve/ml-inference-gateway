@@ -1,5 +1,5 @@
 from datetime import datetime 
-from sqlalchemy import Integer, String, Boolean, Text, DateTime, func, ForeignKey, UniqueConstraint
+from sqlalchemy import Integer, String, Boolean, Float, Text, DateTime, func, ForeignKey, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 class Base(DeclarativeBase):
@@ -31,4 +31,22 @@ class Model(Base):
 
     __table_args__ = (
         UniqueConstraint("owner_id", "name", "version"),
+    )
+
+class InferenceLog(Base): 
+    __tablename__ = "infernece_logs"
+
+    id: Mapped[int] = mapped_column(primary_key=True) 
+
+    model_id: Mapped[int] = mapped_column(
+        ForeignKey("models.id", ondelete="CASCADE"), nullable=False
+    )
+
+    input_text: Mapped[str] = mapped_column(Text, nullable=False) 
+    prediction: Mapped[str] = mapped_column(String(255), nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=func.now())
+
+    __table_args__ = ( 
+        CheckConstraint("confidence >= 0 AND confidence <= 1"),
     )
