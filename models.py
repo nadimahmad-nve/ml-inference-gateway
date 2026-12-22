@@ -34,7 +34,7 @@ class Model(Base):
     )
 
 class InferenceLog(Base): 
-    __tablename__ = "infernece_logs"
+    __tablename__ = "inference_logs"
 
     id: Mapped[int] = mapped_column(primary_key=True) 
 
@@ -45,7 +45,7 @@ class InferenceLog(Base):
     input_text: Mapped[str] = mapped_column(Text, nullable=False) 
     prediction: Mapped[str] = mapped_column(String(255), nullable=False)
     confidence: Mapped[float] = mapped_column(Float, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=func.now())
 
     __table_args__ = ( 
         CheckConstraint("confidence >= 0 AND confidence <= 1"),
