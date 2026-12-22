@@ -1,5 +1,5 @@
 from datetime import datetime 
-from sqlalchemy import Integer, String, Text, DateTime, func
+from sqlalchemy import Integer, String, Boolean, Text, DateTime, func, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 class Base(DeclarativeBase):
@@ -14,4 +14,21 @@ class User(Base):
     credits: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
+    )
+
+class Model(Base): 
+    __tablename__ = "models"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    owner_id: Mapped[int] = mapped_column(
+    ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    version: Mapped[str] = mapped_column(String(255), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+    __table_args__ = (
+        UniqueConstraint("owner_id", "name", "version"),
     )
