@@ -14,16 +14,19 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 engine = create_engine(DATABASE_URL)
 
 with Session(engine) as session:
-    users = session.scalars(select(User)).all()
-    models = session.scalars(select(Model)).all() 
-    
-    for user in users:
-        print(f"ID: {user.id} | Email: {user.email} | Credits: {user.credits}") 
+    new_log = InferenceLog(
+        model_id=1,
+        input_text="Inserted from Python",
+        prediction="positive",
+        confidence="0,99",
+    )
 
-    print("\n")
+    session.add(new_log)
 
-    for model in models:
-        print(f"ID: {model.id} | Name: {model.name} | Version: {model.version} | Active: {model.is_active}") 
-    
+    alice = session.get(User, 1)
+    alice.credits -= 5 
 
+    session.commit() 
+
+    print(f"Saved log ID: {new_log.id} | Alice's new credits: {alice.credits}")
 
