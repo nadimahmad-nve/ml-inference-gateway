@@ -18,7 +18,7 @@ with Session(engine) as session:
         model_id=1,
         input_text="Inserted from Python",
         prediction="positive",
-        confidence="0,99",
+        confidence="0.99",
     )
 
     session.add(new_log)
