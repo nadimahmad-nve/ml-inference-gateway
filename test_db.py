@@ -14,19 +14,7 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 engine = create_engine(DATABASE_URL)
 
 with Session(engine) as session:
-    new_log = InferenceLog(
-        model_id=1,
-        input_text="Inserted from Python",
-        prediction="positive",
-        confidence="0.99",
-    )
-
-    session.add(new_log)
-
     alice = session.get(User, 1)
-    alice.credits -= 5 
-
-    session.commit() 
-
-    print(f"Saved log ID: {new_log.id} | Alice's new credits: {alice.credits}")
-
+    print(f"{alice.email} owns:")
+    for m in alice.models:
+        print(f"- {m.name} ({m.version})")

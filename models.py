@@ -16,6 +16,8 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
+    models: Mapped[list["Model"]] = relationship(back_populates="owner")
+
 class Model(Base): 
     __tablename__ = "models"
 
@@ -28,6 +30,8 @@ class Model(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     version: Mapped[str] = mapped_column(String(255), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+    owner: Mapped["User"] = relationship(back_populates="models")
 
     __table_args__ = (
         UniqueConstraint("owner_id", "name", "version"),
