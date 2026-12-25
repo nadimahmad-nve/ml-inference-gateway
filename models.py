@@ -1,6 +1,6 @@
 from datetime import datetime 
 from sqlalchemy import Integer, String, Boolean, Float, Text, DateTime, func, ForeignKey, UniqueConstraint, CheckConstraint
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 class Base(DeclarativeBase):
     pass
