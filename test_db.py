@@ -17,4 +17,4 @@ with Session(engine) as session:
     alice = session.get(User, 1)
     print(f"{alice.email} owns:")
     for m in alice.models:
-        print(f"- {m.name} ({m.version})")
+        print(f"{m.name} ({m.version}) -> {len(m.logs)} logs")

@@ -33,6 +33,8 @@ class Model(Base):
 
     owner: Mapped["User"] = relationship(back_populates="models")
 
+    logs: Mapped[list["InferenceLog"]] = relationship(back_populates="model")
+
     __table_args__ = (
         UniqueConstraint("owner_id", "name", "version"),
     )
@@ -50,6 +52,8 @@ class InferenceLog(Base):
     prediction: Mapped[str] = mapped_column(String(255), nullable=False)
     confidence: Mapped[float] = mapped_column(Float, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=func.now())
+
+    model: Mapped["Model"] = relationship(back_populates="logs")
 
     __table_args__ = ( 
         CheckConstraint("confidence >= 0 AND confidence <= 1"),
