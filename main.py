@@ -10,4 +10,4 @@ app = FastAPI()
 
 @app.get("/models", response_model=list[ModelOut])
 def get_models(db: Session=Depends(get_db)): 
-    db.scalars(select(Model).options(joinedload(Model.owner))).all() 
+    return db.scalars(select(Model).options(joinedload(Model.owner))).all() 
