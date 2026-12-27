@@ -1,7 +1,7 @@
 import os 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload, joinedload
 from models import User, Model, InferenceLog
 
 # Load variables from .env file
@@ -11,10 +11,10 @@ load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 # Create "engine" (SQLAlchemy's bridge to PostgreSQL)
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, echo=True)
 
 with Session(engine) as session:
-    alice = session.get(User, 1)
-    print(f"{alice.email} owns:")
-    for m in alice.models:
-        print(f"{m.name} ({m.version}) -> {len(m.logs)} logs")
+    users = session.scalars(select(User).options(selectinload(User.models))).all()
+
+    for user in users:
+        print(f"{user.email} : {[m.name for m in user.models]}")
