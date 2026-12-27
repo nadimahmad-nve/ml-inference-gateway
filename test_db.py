@@ -14,7 +14,8 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 engine = create_engine(DATABASE_URL, echo=True)
 
 with Session(engine) as session:
-    users = session.scalars(select(User).options(selectinload(User.models))).all()
+    models = session.scalars(select(Model).options(joinedload(Model.owner))).all()
 
-    for user in users:
-        print(f"{user.email} : {[m.name for m in user.models]}")
+    for model in models:
+        print(f"{model.name} owned by {model.owner.email}")
+    
