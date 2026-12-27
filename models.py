@@ -1,5 +1,5 @@
 from datetime import datetime 
-from sqlalchemy import Integer, String, Boolean, Float, Text, DateTime, func, ForeignKey, UniqueConstraint, CheckConstraint
+from sqlalchemy import Integer, String, Boolean, Float, Text, DateTime, func, ForeignKey, UniqueConstraint, CheckConstraint, Index
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 class Base(DeclarativeBase):
@@ -52,9 +52,11 @@ class InferenceLog(Base):
     prediction: Mapped[str] = mapped_column(String(255), nullable=False)
     confidence: Mapped[float] = mapped_column(Float, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=func.now())
+    latency_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     model: Mapped["Model"] = relationship(back_populates="logs")
 
     __table_args__ = ( 
         CheckConstraint("confidence >= 0 AND confidence <= 1"),
+        Index("idx_inference_logs_created_at", "created_at")
     )
