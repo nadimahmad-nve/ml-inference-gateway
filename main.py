@@ -26,23 +26,28 @@ def get_models(db: Session=Depends(get_db)):
 
 @app.post("/predict", response_model=PredictResponse, status_code=201)
 def predict(payload: PredictRequest, db: Session=Depends(get_db)):
+    # Getting the relevant rows from the database 
     user = db.get(User, payload.user_id)
     model = db.get(Model, payload.model_id) 
 
+    # Validating the input 
     if user is None:
         raise HTTPException(status_code=404, detail="User is None.")
 
     if model is None:
             raise HTTPException(status_code=404, detail="Model is None.")
 
+    # Check if model is active
     if not model.is_active: 
         raise HTTPException(status_code=400, detail="Model is inactive.")
 
+    # Check if the user has enough credits
     if user.credits < 1: 
         raise HTTPException(status_code=400, detail="Insufficient Credits.")
 
     prediction, confidence, latency_ms = run_dummy_model(payload.input_text)
 
+    # Create a new object (analagous to row)
     new_log = InferenceLog(
         model_id = payload.model_id,
         input_text = payload.input_text,
@@ -51,6 +56,7 @@ def predict(payload: PredictRequest, db: Session=Depends(get_db)):
         latency_ms = latency_ms
     ) 
 
+    # Staging the row to be committed to the database, subtracting credits and committing the change
     db.add(new_log)
     user.credits -= 1 
     db.commit() 
